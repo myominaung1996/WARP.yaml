@@ -2610,6 +2610,7 @@ function 生成proxies(wg, masque, endpoints = CFG.endpoints, includeIpv6 = fals
     const blocks = [];
 
     for (const protocol of PROTOCOL_ORDER) {
+            if (protocol === PROTOCOL_AWG) continue; // MASQUE only
         // 每协议独立展开（序号各自从 1 起）；IPv6 来源时同协议 IPv4 在前、IPv6 补充节点在后，序号连续
         expandEndpoints(protocol, masque, endpoints, includeIpv6).forEach((endpoint, index) => {
             const baseName = `${protocol}-${index + 1}`;
@@ -3050,9 +3051,12 @@ function 生成Shadowrocket链接(wg, masque, endpoints = CFG.endpoints, include
     const links = [];
 
     for (const protocol of PROTOCOL_ORDER) {
+        if (protocol === PROTOCOL_AWG) continue; // MASQUE only
         expandEndpoints(protocol, masque, endpoints, includeIpv6).forEach((endpoint, index) => {
+        
             const name = uniqueNodeName(used, `${protocol}-${index + 1}`);
             if (protocol === PROTOCOL_AWG) {
+            
                 links.push(shadowrocketWgLink(wg, endpoint, name));
             } else {
                 links.push(shadowrocketMasqueLink(
